@@ -2,6 +2,22 @@
 
 Przeglądarkowa gra 3D (three.js r160) o wakeboardingu za wyciągiem linowym. Mobile‑first (Android, dotyk), działa też na desktopie (klawiatura/mysz). Grafika i dźwięki są generowane proceduralnie (Web Audio API), bez zewnętrznych assetów. **Gra działa w pełni offline** i można ją zainstalować jako aplikację (PWA). three.js jest dołączony lokalnie (`vendor/three.module.js`), bez CDN.
 
+## Pad / kontroler (Gamepad API)
+
+Działa z padem w układzie „standard” (DualShock 3/4, DualSense, Xbox…), po kablu lub Bluetooth. Przeglądarka ujawnia pada dopiero po naciśnięciu dowolnego przycisku. Gdy pad jest aktywny, znikają przyciski trików na ekranie.
+
+| Pad | Działanie |
+|---|---|
+| Lewa gałka / krzyżak ←→ | skręt (analogowy, martwa strefa 20%). W powietrzu / na rampie / na raili szybkie wychylenie = obrót |
+| Prawa gałka | w powietrzu: ←/→ obrót, ↑/↓ salto (jak swipe) |
+| ✕ (lub krzyżak ↑) | skok / pop na rampie / salto do przodu |
+| ○ (lub krzyżak ↓) | salto do tyłu |
+| □ / L1 | obrót w lewo (na wodzie: mocny skręt) |
+| △ / R1 | obrót w prawo |
+| Start | pauza / wznowienie |
+| Select | dźwięk wł./wył. |
+| Menu | krzyżak lub lewa gałka = wybór przycisku, ✕ = zatwierdź, ○ = wstecz, □ = restart (pauza / ekran porażki), Start = wznów z pauzy |
+
 ## Co nowego (wersja 2)
 
 **Czucie jazdy i balans**
