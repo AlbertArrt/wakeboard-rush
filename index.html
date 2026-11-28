@@ -85,6 +85,8 @@ input[type=range]{width:150px;accent-color:#00e5ff}
 body:has(#trickbtns.on) #hint{bottom:110px}
 #trickbtns{position:fixed;inset:auto 0 0 0;z-index:11;display:none;pointer-events:none;padding:0 max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));justify-content:space-between;align-items:flex-end}
 #trickbtns.on{display:flex}
+body.pad #trickbtns{display:none!important}
+body.pad .screen button:focus,body.pad .screen input:focus{outline:3px solid #ffd54f;outline-offset:2px}
 #trickbtns button{pointer-events:auto;touch-action:none;border-radius:50%;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.35);font-weight:900;font-size:13px;width:64px;height:64px;transition:opacity .2s,transform .1s}
 #trickbtns button.press{transform:scale(.88);background:rgba(255,213,79,.6)}
 #trickbtns .grp{display:flex;gap:10px;align-items:flex-end}
@@ -220,6 +222,7 @@ const randi = (a, b) => Math.floor(rand(a, b + 1));
 const pick = (arr) => arr[Math.floor(RNG() * arr.length)];
 const damp = (a, b, lambda, dt) => lerp(a, b, 1 - Math.exp(-lambda * dt));
 const fmt = (n) => Math.floor(n).toLocaleString('en-US');
+const PAD = { on: false, x: 0 }; // gamepad: connected flag + analog steering (-1..1), written by UI.padPoll()
 const IS_TOUCH = (window.matchMedia && matchMedia('(pointer:coarse)').matches) || ('ontouchstart' in window);
 const DEG = Math.PI / 180;
 
@@ -2976,7 +2979,7 @@ function updatePlay(dt) {
     const kd = (S.keys.right ? 1 : 0) - (S.keys.left ? 1 : 0); // keys in air are tricks; tiny drift only
     S.targetX = S.x;
   } else {
-    const kd = (S.keys.right ? 1 : 0) - (S.keys.left ? 1 : 0);
+    const kd = (S.keys.right ? 1 : 0) - (S.keys.left ? 1 : 0) || PAD.x; // keyboard (±1) or gamepad stick / D-pad (analog)
     // keyboard steering ramps in, so taps make small corrections and holds carve hard
     S.keyHold = kd ? (S.keyHold || 0) + dt : 0;
     if (kd) S.targetX += kd * 13 * sens * Math.min(1, 0.45 + S.keyHold * 2.5) * dt;
@@ -3112,7 +3115,7 @@ function updatePlay(dt) {
   spawnAhead();
   // ---- kicker hint for beginners
   if (S.hintKicker && S.hintKicker.active && S.hintKicker.z0 - S.z > -30 && S.hintKicker.z0 < S.z && S.hintKicker.z0 > S.z - 40 && !S.hintKickerShown) {
-    S.hintKickerShown = true; UI.hint(IS_TOUCH ? tr('Swipe UP on the ramp, then in the air ← → ↑ ↓ = tricks!', 'Przesuń palcem w GÓRĘ na rampie, potem w powietrzu ← → ↑ ↓ = triki!') : tr('Press W/↑/SPACE on the ramp, arrows in the air = tricks!', 'Na rampie wciśnij W/↑/SPACJA, w powietrzu strzałki = triki!'));
+    S.hintKickerShown = true; UI.hint(PAD.on ? tr('Press ✕ on the ramp, then in the air □ △ = spins, ✕ ○ = flips!', 'Naciśnij ✕ na rampie, potem w powietrzu □ △ = obroty, ✕ ○ = salta!') : IS_TOUCH ? tr('Swipe UP on the ramp, then in the air ← → ↑ ↓ = tricks!', 'Przesuń palcem w GÓRĘ na rampie, potem w powietrzu ← → ↑ ↓ = triki!') : tr('Press W/↑/SPACE on the ramp, arrows in the air = tricks!', 'Na rampie wciśnij W/↑/SPACJA, w powietrzu strzałki = triki!'));
   }
   // ---- level complete pause when safe
   if (S.goalDone && !S.completeShown && !S.air && !S.onFeat) { S.completeT += dt; if (S.completeT > 1.0) { S.completeShown = true; S.mode = 'complete'; UI.showComplete(); } }
@@ -3340,6 +3343,7 @@ function frame(now) {
   if (!(dt > 0)) dt = 0.016; dt = Math.min(dt, 0.05);
   const playing = S.mode === 'play';
   const realDt = dt;
+  UI.padPoll(realDt);
   if (S.mode !== 'paused' && S.mode !== 'complete') {
     if (!playing) S.slowT = 0;
     let ts = 1;
@@ -4008,7 +4012,7 @@ const UI = (() => {
     UI.popup(lvName(S.level).toUpperCase() + '!', 'goal');
     setTimeout(() => S.mode === 'play' && UI.popup(tx(S.cfg.goal), 'small'), 700);
     if (S.level === 0 && S.stage === 0) {
-      hint(IS_TOUCH ? tr('Drag left/right to steer. Dodge the rocks and logs!', 'Przeciągnij palcem w lewo/prawo, aby skręcać. Omijaj skały i kłody!') : tr('A/D or ←/→ to steer. Dodge the rocks and logs!', 'A/D lub ←/→ – skręt. Omijaj skały i kłody!'), 5000);
+      hint(PAD.on ? tr('Left stick or D-pad to steer. Dodge the rocks and logs!', 'Lewa gałka lub krzyżak, aby skręcać. Omijaj skały i kłody!') : IS_TOUCH ? tr('Drag left/right to steer. Dodge the rocks and logs!', 'Przeciągnij palcem w lewo/prawo, aby skręcać. Omijaj skały i kłody!') : tr('A/D or ←/→ to steer. Dodge the rocks and logs!', 'A/D lub ←/→ – skręt. Omijaj skały i kłody!'), 5000);
     } else hint(tr('Goal', 'Cel') + `: ${tx(S.cfg.goal)}`, 3500);
   }
   let hintTimer = 0;
@@ -4260,7 +4264,94 @@ const UI = (() => {
     document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseGame(); persist(); } });
     addEventListener('blur', () => { S.keys = {}; });
   }
-  return { init, show, applyI18n, hud, popup, popupMenu, trickLive, rubyFlash, showFail, showComplete, onRunStart, hint, flash, speedFx, updateInstall, renderMissions, get cur() { return cur; } };
+
+    // ------------------------------------------------ GAMEPAD (Gamepad API, "standard" mapping)
+    // Polled every frame from frame(). Stick / D-pad steer (analog) and flick for air tricks; face buttons do the same
+    // actions as the keyboard and on-screen trick buttons. In menus the D-pad moves focus and ✕ presses the focused button.
+    const PP = { prev: [], mask: new Set(), ctx: '', navT: 0, navDir: '', flick: {}, cd: 0, id: '' };
+    const PDEAD = 0.2, PFLICK = 0.65;
+    function padFind() {
+      const list = navigator.getGamepads ? navigator.getGamepads() : []; let best = null;
+      for (const g of list) { if (!g || !g.connected || !g.buttons || g.buttons.length < 12 || g.axes.length < 2) continue; if (!best || (g.mapping === 'standard' && best.mapping !== 'standard')) best = g; }
+      return best;
+    }
+    function padDead(x, y) { const m = Math.hypot(x, y); if (m < PDEAD) return [0, 0]; const k = Math.min(1, (m - PDEAD) / (1 - PDEAD)) / m; return [x * k, y * k]; }
+    function padVisible(e) { return e.offsetParent !== null && !e.disabled; }
+    function padFocusables() { const sc = document.getElementById('scr-' + cur); return sc ? [...sc.querySelectorAll('button,input,select')].filter(padVisible) : []; }
+    function padFocusDefault() {
+      const list = padFocusables(); if (!list.length) return;
+      const f = list.find(e => e.classList.contains('main')) || list.find(e => !e.classList.contains('back')) || list[0];
+      try { f.focus({ preventScroll: true }); } catch (_) { }
+    }
+    function padMove(dx, dy) {
+      const list = padFocusables(); if (!list.length) return;
+      const a = document.activeElement;
+      if (a && a.tagName === 'INPUT' && a.type === 'range' && dx) { // sliders: ←/→ change the value
+        const step = +a.step || 1, v = Math.max(+a.min, Math.min(+a.max, (+a.value) + dx * step * 5));
+        a.value = v; a.dispatchEvent(new Event('input', { bubbles: true })); a.dispatchEvent(new Event('change', { bubbles: true })); return;
+      }
+      if (!a || !list.includes(a)) { padFocusDefault(); return; }
+      const r0 = a.getBoundingClientRect(), cx = r0.left + r0.width / 2, cy = r0.top + r0.height / 2;
+      let best = null, bs = 1e9;
+      for (const e of list) {
+        if (e === a) continue;
+        const r = e.getBoundingClientRect(), vx = r.left + r.width / 2 - cx, vy = r.top + r.height / 2 - cy;
+        const along = vx * dx + vy * dy, side = Math.abs(vx * dy) + Math.abs(vy * dx);
+        if (along <= 1) continue;
+        const sc = along + side * 2; if (sc < bs) { bs = sc; best = e; }
+      }
+      if (best) { try { best.focus(); best.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (_) { } }
+    }
+    function padSet(on, gp) {
+      if (on === PAD.on) return;
+      PAD.on = on; document.body.classList.toggle('pad', on);
+      if (on) { PP.id = gp.id; popupMenu('🎮 ' + tr('Gamepad connected', 'Pad podłączony')); padFocusDefault(); }
+      else { PAD.x = 0; PP.prev = []; popupMenu('🎮 ' + tr('Gamepad disconnected', 'Pad odłączony')); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+    }
+    function padPoll(dt) {
+      const gp = padFind();
+      if (!gp) { if (PAD.on) padSet(false); return; }
+      padSet(true, gp);
+      const raw = (i) => { const b = gp.buttons[i]; return !!(b && (b.pressed || b.value > 0.5)); };
+      const ctx = S.mode + ':' + cur;
+      if (ctx !== PP.ctx) { PP.ctx = ctx; for (let i = 0; i < gp.buttons.length; i++) if (raw(i)) PP.mask.add(i); if (cur !== 'hud') setTimeout(padFocusDefault, 0); } // buttons held across a screen change are ignored until released
+      for (const i of [...PP.mask]) if (!raw(i)) PP.mask.delete(i);
+      const b = (i) => raw(i) && !PP.mask.has(i), prev = PP.prev, edge = (i) => b(i) && !prev[i];
+      const now = performance.now();
+      let [lx, ly] = padDead(gp.axes[0] || 0, gp.axes[1] || 0); const [rx, ry] = padDead(gp.axes[2] || 0, gp.axes[3] || 0);
+      const dX = (b(15) ? 1 : 0) - (b(14) ? 1 : 0), dY = (b(13) ? 1 : 0) - (b(12) ? 1 : 0);
+      const sx = Math.max(-1, Math.min(1, lx + dX)), sy = Math.max(-1, Math.min(1, ly + dY));
+      if (edge(0) || edge(1) || edge(2) || edge(3) || edge(9)) SND.init();
+      if (S.mode === 'play') {
+        PAD.x = sx;
+        const fl = (k, v, th) => { const was = PP.flick[k]; PP.flick[k] = Math.abs(v) > th ? Math.sign(v) : 0; return PP.flick[k] && PP.flick[k] !== was ? PP.flick[k] : 0; };
+        const horiz = (d) => { if (S.air || S.grinding || onRamp()) action(d); else S.carveBoost = 0.5; }; // same rule as the keyboard / swipes
+        const f1 = fl('lx', sx, PFLICK), f2 = fl('rx', rx, PFLICK), f3 = fl('ry', ry, PFLICK);
+        if (f1) horiz(f1 < 0 ? 'left' : 'right');
+        if (f2) horiz(f2 < 0 ? 'left' : 'right');
+        if (f3) action(f3 < 0 ? 'up' : 'down');
+        if (edge(12) || edge(0)) action('up');          // ✕ / D-pad up: jump, pop, forward flip
+        if (edge(13) || edge(1)) action('down');        // ○ / D-pad down: back flip
+        if (edge(2) || edge(4)) action('left');         // □ / L1: spin left (carve left on the water)
+        if (edge(3) || edge(5)) action('right');        // △ / R1: spin right
+        if (edge(9)) pauseGame();
+        if (edge(8)) { SAVE.settings.sound = !SAVE.settings.sound; persist(); SND.applySettings(); updateMute(); }
+      } else {
+        PAD.x = 0; PP.flick = {};
+        if (S.mode === 'paused' && cur === 'pause' && (edge(9) || edge(1))) { resumeGame(); }
+        else if (cur !== 'hud') {
+          // focus navigation: D-pad or left stick, repeating while held
+          const dir = Math.abs(sx) > 0.6 || Math.abs(sy) > 0.6 ? (Math.abs(sx) > Math.abs(sy) ? (sx < 0 ? 'l' : 'r') : (sy < 0 ? 'u' : 'd')) : '';
+          if (!dir) PP.navDir = '';
+          else if (dir !== PP.navDir || now > PP.navT) { const first = dir !== PP.navDir; PP.navDir = dir; PP.navT = now + (first ? 380 : 140); padMove(dir === 'l' ? -1 : dir === 'r' ? 1 : 0, dir === 'u' ? -1 : dir === 'd' ? 1 : 0); }
+          if (edge(0)) { const a = document.activeElement, sc = document.getElementById('scr-' + cur); if (a && sc && sc.contains(a) && a.click && a.tagName !== 'INPUT') a.click(); else padFocusDefault(); }
+          else if (edge(1)) { const bb = document.querySelector('#scr-' + cur + ' .back'); if (bb) bb.click(); }
+          else if (edge(2) && (S.mode === 'over' || S.mode === 'paused')) { endRunRecord(); startRun(S.stage, S.level); } // □ = restart (like R)
+        }
+      }
+      PP.prev = gp.buttons.map((x, i) => b(i));
+    }
+  return { padPoll, init, show, applyI18n, hud, popup, popupMenu, trickLive, rubyFlash, showFail, showComplete, onRunStart, hint, flash, speedFx, updateInstall, renderMissions, get cur() { return cur; } };
 })();
 
 // ------------------------------------------------ BOOT
