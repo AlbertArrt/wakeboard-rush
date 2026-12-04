@@ -2,6 +2,8 @@
 
 Przeglądarkowa gra 3D (three.js r160) o wakeboardingu za wyciągiem linowym. Mobile‑first (Android, dotyk), działa też na desktopie (klawiatura/mysz). Grafika i dźwięki są generowane proceduralnie (Web Audio API), bez zewnętrznych assetów. **Gra działa w pełni offline** i można ją zainstalować jako aplikację (PWA). three.js jest dołączony lokalnie (`vendor/three.module.js`), bez CDN.
 
+**▶ Zagraj teraz: [albertarrt.github.io/wakeboard-rush](https://albertarrt.github.io/wakeboard-rush/)**
+
 ## Pad / kontroler (Gamepad API)
 
 Działa z padem w układzie „standard” (DualShock 3/4, DualSense, Xbox…), po kablu lub Bluetooth. Przeglądarka ujawnia pada dopiero po naciśnięciu dowolnego przycisku. Gdy pad jest aktywny, znikają przyciski trików na ekranie.
@@ -66,6 +68,10 @@ Działa z padem w układzie „standard” (DualShock 3/4, DualSense, Xbox…), 
 - **Duch najlepszego przejazdu** (półprzezroczysty, błękitny) dla każdego poziomu; w HUD widać przewagę/stratę w metrach. Wyłącznik: SETTINGS → GHOST.
 - **Power‑upy** na trasie: 🧲 **MAGNES** (przyciąga rubiny), 🛡️ **TARCZA** (pochłania jedną wywrotkę), ⚡ **BOOST** (przyspieszenie, rozbija przeszkody), ✖2 **SCORE x2**. Każdy ma licznik czasu w HUD, własny efekt i dźwięk.
 - Rzadkie **złote rubiny** (+5 💎 i bonus punktowy).
+
+**Samouczek przy pierwszym uruchomieniu**
+- Nowy gracz dostaje przed pierwszym przejazdem trzy karty z podstawami: skręcanie i rubiny, skok na rampie i triki w powietrzu, lądowanie i combo. Bieg jest wtedy zamrożony na linii startu, więc czytanie nic nie kosztuje.
+- Karty przewijasz przyciskiem DALEJ, można je też pominąć. Wybór jest zapisywany jako `tutorialSeen`, więc samouczek pokazuje się **tylko raz**; gracz z istniejącym postępem nigdy go nie zobaczy, a pełna instrukcja zostaje pod HOW TO PLAY.
 
 **Telefon i aktualizacje**
 - W trakcie biegu gra trzyma **Wake Lock** — ekran telefonu nie przygasa i nie blokuje się w środku przejazdu; blokada wraca po powrocie z innej karty i jest zwalniana przy pauzie, wyniku i powrocie do menu.
@@ -170,7 +176,7 @@ Publikuj **cały folder** (albo rozpakowany `wakeboard-rush-web.zip`): `index.ht
 **GitHub Pages** (HTTPS → instalacja PWA działa)
 1. Utwórz repozytorium i wrzuć do katalogu głównego zawartość ZIP‑a (lub cały folder projektu).
 2. Settings → Pages → Source: „Deploy from a branch”, gałąź `main`, folder `/ (root)`.
-3. Po chwili gra jest pod `https://<login>.github.io/<repo>/`. Wszystkie ścieżki są względne, więc podkatalog repo nie przeszkadza.
+3. Po chwili gra jest pod `https://<login>.github.io/<repo>/` – dla tego repozytorium: **[https://albertarrt.github.io/wakeboard-rush/](https://albertarrt.github.io/wakeboard-rush/)**. Wszystkie ścieżki są względne, więc podkatalog repo nie przeszkadza.
 
 **Netlify Drop** (HTTPS)
 1. Rozpakuj `wakeboard-rush-web.zip`.

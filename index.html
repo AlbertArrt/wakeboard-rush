@@ -19,6 +19,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04121c;font-family:"T
 #touch{position:fixed;inset:0;z-index:5;display:none;touch-action:none}
 .screen{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));overflow-y:auto}
 .screen.on{display:flex}
+.tut{max-width:520px;text-align:center}.tstep{display:none}.tstep.on{display:block}.ticon{font-size:38px;line-height:1;margin:2px 0 4px}.tstep p{font-size:15px;line-height:1.45;margin:6px 0 14px;opacity:.95}
+#tut-dots{display:flex;gap:6px;justify-content:center;margin:2px 0 10px}#tut-dots i{display:block;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25)}#tut-dots i.on{background:#7df9ff}
 .panel{background:linear-gradient(160deg,rgba(6,30,48,.88),rgba(10,16,40,.9));border:2px solid rgba(255,255,255,.14);border-radius:20px;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.45);max-width:760px;width:100%;backdrop-filter:blur(6px);max-height:100%;overflow-y:auto}
 h1.logo{margin:0;font-size:clamp(30px,7vw,64px);line-height:.95;font-weight:900;letter-spacing:1px;text-align:center;font-style:italic;
  background:linear-gradient(180deg,#fff 0%,#7ff6ff 45%,#00b0ff 70%,#ff4fd8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35)) drop-shadow(0 0 18px rgba(0,200,255,.4))}
@@ -193,6 +195,13 @@ body.portrait .stats{grid-template-columns:repeat(2,1fr)}
   <input type="file" id="save-file" accept="application/json,.json" style="display:none">
   <button class="b danger" id="set-reset" style="margin-top:12px">RESET PROGRESS</button></div></div>
 <div class="screen" id="scr-help"><div class="panel help"><button class="back" data-to="menu" data-i18n="◀ BACK|◀ WSTECZ">◀ BACK</button><h2 data-i18n="HOW TO PLAY|JAK GRAĆ">HOW TO PLAY</h2><div id="help-body"></div></div></div>
+<div class="screen" id="scr-tutorial"><div class="panel tut"><h2 data-i18n="HOW TO PLAY|JAK GRAĆ">HOW TO PLAY</h2>
+  <div class="tstep"><div class="ticon">🏄</div><h3 data-i18n="STEER &amp; COLLECT|SKRĘCAJ I ZBIERAJ">STEER &amp; COLLECT</h3><p data-i18n="Drag left / right to steer. Collect rubies 💎, dodge rocks, logs, buoys and waves.|Przeciągnij palcem w lewo / prawo, aby skręcać. Zbieraj rubiny 💎, omijaj skały, kłody, boje i fale.">Drag left / right to steer. Collect rubies 💎, dodge rocks, logs, buoys and waves.</p></div>
+  <div class="tstep"><div class="ticon">🚀</div><h3 data-i18n="JUMP &amp; TRICKS|SKOK I TRIKI">JUMP &amp; TRICKS</h3><p data-i18n="Swipe up to jump — on a ramp it becomes a strong POP. In the air: ← / → spin, ↑ backflip, ↓ frontflip.|Swipe w górę to skok — na rampie zamienia się w mocny POP. W powietrzu: ← / → obrót, ↑ salto w tył, ↓ salto w przód.">Swipe up to jump — on a ramp it becomes a strong POP. In the air: ← / → spin, ↑ backflip, ↓ frontflip.</p></div>
+  <div class="tstep"><div class="ticon">⭐</div><h3 data-i18n="LAND &amp; COMBO|LĄDUJ I ŁĄCZ COMBO">LAND &amp; COMBO</h3><p data-i18n="Land straight to keep the combo. A nearly-finished rotation is saved, and a perfect landing gives slow motion. Keyboard: A/D, W/Space, P or Esc pauses.|Ląduj prosto, żeby utrzymać combo. Prawie domknięty obrót zaliczy się jako SAVED, a idealne lądowanie daje slow motion. Klawiatura: A/D, W/Spacja, P lub Esc — pauza.">Land straight to keep the combo. A nearly-finished rotation is saved, and a perfect landing gives slow motion. Keyboard: A/D, W/Space, P or Esc pauses.</p></div>
+  <div id="tut-dots"></div>
+  <button class="b main" id="tut-next" data-i18n="NEXT ▶|DALEJ ▶">NEXT ▶</button>
+  <button class="b" id="tut-skip" data-i18n="SKIP|POMIŃ">SKIP</button></div></div>
 <div class="screen" id="scr-pause"><div class="panel" style="max-width:380px"><h2 data-i18n="PAUSED|PAUZA">PAUSED</h2><button class="b main" id="p-resume" data-i18n="▶ RESUME|▶ WRÓĆ DO GRY">▶ RESUME</button><button class="b cyan" id="p-restart" data-i18n="↻ RESTART|↻ RESTART">↻ RESTART</button><button class="b" id="p-settings" data-i18n="SETTINGS|USTAWIENIA">SETTINGS</button><button class="b" id="p-menu" data-i18n="MAIN MENU|MENU GŁÓWNE">MAIN MENU</button></div></div>
 <div class="screen" id="scr-fail"><div class="panel" style="max-width:560px"><p class="big" id="f-title">WIPEOUT!</p><div class="sub" id="f-reason"></div><div id="f-new" data-i18n="★ NEW BEST! ★|★ NOWY REKORD! ★">★ NEW BEST! ★</div><div class="stats" id="f-stats"></div><div class="stars3" id="f-stars"></div><div id="f-goal"></div><div class="tip" id="f-extra"></div><button class="b main" id="f-retry" data-i18n="↻ RETRY|↻ JESZCZE RAZ">↻ RETRY</button><button class="b cyan" id="f-share" data-i18n="📤 SHARE RESULT|📤 UDOSTĘPNIJ WYNIK">📤 SHARE RESULT</button><div class="row"><button class="b" id="f-levels" data-i18n="LEVELS|POZIOMY">LEVELS</button><button class="b" id="f-menu">MENU</button></div><div class="tip" id="f-tip"></div></div></div>
 <div class="screen" id="scr-complete"><div class="panel" style="max-width:560px"><p class="big" id="c-title" data-i18n="LEVEL COMPLETE!|POZIOM UKOŃCZONY!">LEVEL COMPLETE!</p><div class="sub" id="c-sub"></div><div class="stars3" id="c-stars"></div><div id="c-goal"></div><div class="stats" id="c-stats"></div><div id="c-unlock"></div><button class="b cyan" id="c-share" data-i18n="📤 SHARE RESULT|📤 UDOSTĘPNIJ WYNIK">📤 SHARE RESULT</button><button class="b main" id="c-next">NEXT LEVEL ▶</button><div class="row"><button class="b cyan" id="c-keep" data-i18n="KEEP RIDING|JEDŹ DALEJ">KEEP RIDING</button><button class="b" id="c-replay" data-i18n="REPLAY|POWTÓRZ">REPLAY</button><button class="b" id="c-menu">MENU</button></div></div></div>
@@ -652,6 +661,8 @@ function migrateSave(out, raw) {
   out.unlocked = STAGES.map((_, s) => (Array.isArray(out.unlocked) && out.unlocked[s]) || 0);
   out.unlocked[0] = out.unlocked[0] || 1;
   for (let s = 1; s < STAGES.length; s++) if (out.unlocked[s - 1] > 2) out.unlocked[s] = Math.max(out.unlocked[s], 1);
+  // a returning player already knows the controls – never show the first-run tutorial again
+  if (!out.tutorialSeen && out.totalRuns > 0) out.tutorialSeen = true;
   out.ver = SAVE_VERSION;
   return out;
 }
@@ -2574,6 +2585,8 @@ function startRun(stage, level) {
   Mobile.keepAwake(true); Mobile.landscape();
   PowerFX.reset(); Ghost.startRun(stage, level); Meta.onRunStart();
   UI.onRunStart();
+  // first launch of a fresh save: three cards over the frozen start line, then the run begins
+  if (!SAVE.tutorialSeen) UI.tutorial();
 }
 function pauseGame() { if (S.mode !== 'play') return; S.mode = 'paused'; UI.show('pause'); SND.update(0, 0, 0); Mobile.keepAwake(false); persist(); }
 function resumeGame() { if (S.mode !== 'paused' && S.mode !== 'complete') return; S.mode = 'play'; UI.show('hud'); Mobile.keepAwake(true); last = performance.now(); }
@@ -3705,7 +3718,7 @@ const Mobile = (() => {
   function release() { const w = wake; wake = null; if (w) { try { w.release().catch(() => { }); } catch (e) { } } }
   async function acquire() {
     if (!want || wake || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
-    try { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); }
+    try { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); if (!want) release(); }
     catch (e) { wake = null; }
   }
   function keepAwake(on) { want = !!on; if (want) acquire(); else release(); }
@@ -3774,7 +3787,7 @@ async function promptInstall() {
 //  UI — screens, HUD, popups, input
 // =====================================================================
 const UI = (() => {
-  const screens = ['menu', 'stages', 'levels', 'garage', 'scores', 'settings', 'help', 'pause', 'fail', 'complete', 'missions'];
+  const screens = ['menu', 'stages', 'levels', 'garage', 'scores', 'settings', 'help', 'tutorial', 'pause', 'fail', 'complete', 'missions'];
   let cur = 'menu', settingsBack = 'menu', garageTab = 'board', levelStage = 0;
   const el = (id) => document.getElementById(id);
   function show(name) {
@@ -3794,6 +3807,7 @@ const UI = (() => {
     if (name === 'scores') renderScores();
     if (name === 'settings') renderSettings();
     if (name === 'missions') renderMissions();
+    if (name === 'tutorial') renderTutorial();
     if (name !== 'hud') speedFx(0);
     updateMute();
   }
@@ -4147,6 +4161,28 @@ const UI = (() => {
     rd.readAsText(file);
   }
 
+  // ------------------------------------------------ FIRST-RUN TUTORIAL
+  // Three cards on the first run of a brand-new save; the run is paused underneath, so reading
+  // them can never cost the player the level. A returning save is flagged in migrateSave().
+  let tutIdx = 0;
+  const tutSteps = () => el('scr-tutorial').querySelectorAll('.tstep');
+  function renderTutorial() {
+    const steps = tutSteps();
+    steps.forEach((s, i) => s.classList.toggle('on', i === tutIdx));
+    el('tut-dots').innerHTML = Array.from(steps).map((_, i) => `<i class="${i === tutIdx ? 'on' : ''}"></i>`).join('');
+    el('tut-next').textContent = tutIdx >= steps.length - 1 ? tr("LET'S RIDE ▶", 'ZACZYNAMY ▶') : tr('NEXT ▶', 'DALEJ ▶');
+  }
+  function tutorial() { tutIdx = 0; S.mode = 'paused'; Mobile.keepAwake(false); show('tutorial'); }
+  function tutEnd() {
+    SAVE.tutorialSeen = true; persist();
+    tutIdx = 0; S.mode = 'play'; last = performance.now();
+    Mobile.keepAwake(true); show('hud');
+  }
+  function tutNext() {
+    const n = tutSteps().length;
+    if (tutIdx >= n - 1) tutEnd(); else { tutIdx++; renderTutorial(); }
+  }
+
   // ------------------------------------------------ wiring
   function init() {
     btn('m-play', () => startRun(SAVE.sel.stage, SAVE.sel.level));
@@ -4156,6 +4192,8 @@ const UI = (() => {
     btn('m-scores', () => show('scores'));
     btn('m-settings', () => { settingsBack = 'menu'; show('settings'); });
     btn('m-help', () => show('help'));
+    btn('tut-next', tutNext);
+    btn('tut-skip', tutEnd);
     btn('m-missions', () => show('missions'));
     btn('m-install', () => promptInstall());
     document.querySelectorAll('#set-lang button').forEach(b => b.addEventListener('click', (e) => {
@@ -4250,7 +4288,7 @@ const UI = (() => {
       if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault();
       if (k === 'p' || k === 'escape') { if (S.mode === 'play') pauseGame(); else if (S.mode === 'paused' && cur === 'pause') resumeGame(); else if (k === 'escape') { const bb = document.querySelector('#scr-' + cur + ' .back'); if (bb) bb.click(); } return; }
       if (k === 'r' && (S.mode === 'over' || S.mode === 'paused')) { endRunRecord(); startRun(S.stage, S.level); return; }
-      if (k === 'enter') { if (S.mode === 'over') startRun(S.stage, S.level); else if (cur === 'menu') startRun(SAVE.sel.stage, SAVE.sel.level); return; }
+      if (k === 'enter') { if (cur === 'tutorial') tutNext(); else if (S.mode === 'over') startRun(S.stage, S.level); else if (cur === 'menu') startRun(SAVE.sel.stage, SAVE.sel.level); return; }
       if (k === 'm') { SAVE.settings.sound = !SAVE.settings.sound; persist(); SND.applySettings(); updateMute(); return; }
       if (S.mode !== 'play' || e.repeat) return;
       const left = k === 'a' || k === 'arrowleft', right = k === 'd' || k === 'arrowright';
@@ -4351,7 +4389,7 @@ const UI = (() => {
       }
       PP.prev = gp.buttons.map((x, i) => b(i));
     }
-  return { padPoll, init, show, applyI18n, hud, popup, popupMenu, trickLive, rubyFlash, showFail, showComplete, onRunStart, hint, flash, speedFx, updateInstall, renderMissions, get cur() { return cur; } };
+  return { padPoll, init, show, applyI18n, hud, popup, popupMenu, trickLive, rubyFlash, showFail, showComplete, onRunStart, hint, flash, speedFx, updateInstall, renderMissions, tutorial, get cur() { return cur; } };
 })();
 
 // ------------------------------------------------ BOOT
